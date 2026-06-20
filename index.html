@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNO Ultimate Multiplayer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #1e272e;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 18px;
+        }
+
+        #main-container {
+            width: 100%;
+            max-width: 720px;
+            text-align: center;
+        }
+
+        #login-screen {
+            background: #2f3640;
+            padding: 42px 30px;
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+            width: 100%;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .menu-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            gap: 12px;
+            background: rgba(0,0,0,0.3);
+            padding: 7px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 17px;
+            background: transparent;
+            border: none;
+            color: #bdc3c7;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 7px;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Cor quando a aba Criar Sala estiver ativa (Verde) */
+        #tab-criar.active {
+            background: #4cd137;
+            color: white;
+            box-shadow: 0 5px 14px rgba(76, 209, 55, 0.4);
+        }
+
+        /* Cor quando a aba Entrar em Sala estiver ativa (Azul) */
+        #tab-entrar.active {
+            background: #00a8ff;
+            color: white;
+            box-shadow: 0 5px 14px rgba(0, 168, 255, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 19px;      
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-size: 1.3rem;  
+            outline: none;
+            background: #ffffff;
+            color: #000000;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #4cd137;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 22px;      
+            background-color: #4cd137;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.45rem;  
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-action:hover { background-color: #44bd32; }
+        .btn-action:active { transform: scale(0.98); }
+
+        /* Rodapé do Discord Azulizado */
+        .discord-footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .discord-link {
+            color: #00a8ff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+        }
+        .discord-link:hover {
+            color: #0097e6;
+            text-decoration: underline;
+        }
+
+        #game-container {
+            background: #2f3640;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+            width: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        #status {
+            margin-bottom: 18px;
+            font-size: 1.45rem;
+            color: #dcdde1;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 14px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .host-config-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .host-config-box p {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #fbc531;
+            font-weight: bold;
+        }
+
+        .card-select-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .config-opt-btn {
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #718093;
+            background: #353b48;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .config-opt-btn.selected {
+            background: #00a8ff;
+            border-color: white;
+            box-shadow: 0 0 10px rgba(0, 168, 255, 0.5);
+        }
+
+        #table-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: #1e4620;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.6);
+        }
+
+        .card {
+            width: 78px;
+            height: 114px;
+            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.4);
+            cursor: pointer;
+            border: 2px solid white;
+            text-shadow: 1px 1px 2px black;
+            color: white;
+            text-align: center;
+            margin: 5px;
+            transition: transform 0.1s;
+        }
+        
+        @media(min-width: 480px) {
+            .card {
+                width: 90px;
+                height: 132px;
+                font-size: 16px;
+            }
+        }
+
+        .card:hover { transform: translateY(-6px); }
+        .card.red { background-color: #e84118; }
+        .card.blue { background-color: #00a8ff; }
+        .card.green { background-color: #4cd137; }
+        .card.yellow { background-color: #fbc531; }
+        .card.wild { background-color: #1e272e; border-color: #fbc531; }
+
+        #my-hand {
+            background: rgba(0,0,0,0.3);
+            padding: 18px;
+            border-radius: 10px;
+            min-height: 156px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 18px;
+            max-height: 288px;
+            overflow-y: auto;
+        }
+
+        .btn-bottom {
+            width: 100%; padding: 18px; border: none; border-radius: 10px;
+            color: white; font-weight: bold; font-size: 1.3rem; cursor: pointer;
+            margin-top: 12px;
+        }
+        #btn-start { background-color: #718093; cursor: not-allowed; }
+        #btn-start.ready { background-color: #4cd137; cursor: pointer; }
+        #btn-start.ready:hover { background-color: #44bd32; }
+        
+        #btn-reshuffle { background-color: #00a8ff; display: block; margin-bottom: 10px;}
+        #btn-reshuffle:hover { background-color: #0097e6; }
+        
+        #btn-leave { background-color: #c23616; }
+
+        .player-list {
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 1.15rem;
+        }
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin: 6px 0;
+            border-radius: 7px;
+            background: rgba(255,255,255,0.03);
+        }
+        .active-turn {
+            background: rgba(76, 209, 55, 0.25);
+            border-left: 6px solid #4cd137;
+        }
+        
+        #rank-container {
+            background: #2f3640;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+            width: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .rank-title {
+            font-size: 2rem;
+            color: #fbc531;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .rank-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .rank-row.pos-1 { background: linear-gradient(90deg, #f1c40f, rgba(0,0,0,0.2)); color: #000; }
+        .rank-row.pos-2 { background: linear-gradient(90deg, #bdc3c7, rgba(0,0,0,0.2)); color: #000; }
+        .rank-row.pos-3 { background: linear-gradient(90deg, #e67e22, rgba(0,0,0,0.2)); color: #000; }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        <div id="login-screen">
+            <div class="menu-tabs">
+                <button class="tab-btn active" id="tab-criar">Criar Sala</button>
+                <button class="tab-btn" id="tab-entrar">Entrar em Sala</button>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="username-input" placeholder="Seu Nome..." maxlength="15">
+                <input type="text" id="room-id-input" placeholder="ID da Sala (Ex: salauno)" maxlength="15">
+                <input type="password" id="room-pass-input" placeholder="Senha da Sala (Mín. 4 caracteres)" maxlength="15">
+            </div>
+
+            <button class="btn-action" id="btn-submit">Criar e Entrar</button>
+
+            <div class="discord-footer">
+                <a href="https://discord.gg/YVK4hyQQA" target="_blank" class="discord-link">
+                    💬 Entrar no nosso Servidor do Discord
+                </a>
+            </div>
+        </div>
+
+        <div id="game-container" class="hidden">
+            <div id="status">Conectando...</div>
+
+            <div id="host-config" class="host-config-box hidden">
+                <p>Escolha a quantidade de cartas iniciais:</p>
+                <div class="card-select-grid">
+                    <button class="config-opt-btn" onclick="setInitialCardsConfig(7)">7</button>
+                    <button class="config-opt-btn" onclick="setInitialCardsConfig(10)">10</button>
+                    <button class="config-opt-btn" onclick="setInitialCardsConfig(13)">13</button>
+                    <button class="config-opt-btn" onclick="setInitialCardsConfig(16)">16</button>
+                </div>
+            </div>
+
+            <div class="player-list" id="players-area"></div>
+
+            <div id="table-area">
+                <div>
+                    <p style="font-size: 0.9rem; margin-bottom: 5px; color: #bdc3c7;">COMPRAR</p>
+                    <button id="deck-pile" class="card wild" style="font-size: 13px;">UNO DECK</button>
+                </div>
+                <div>
+                    <p style="font-size: 0.9rem; margin-bottom: 5px; color: #bdc3c7;">MESA</p>
+                    <div id="discard-pile"></div>
+                </div>
+            </div>
+
+            <p style="text-align: left; font-weight: bold; margin-bottom: 8px; color: #bdc3c7; font-size: 1.1rem;">Suas Cartas:</p>
+            <div id="my-hand"></div>
+
+            <button id="btn-reshuffle" class="btn-bottom hidden">Reciclar Mesa e Reembaralhar 🔃</button>
+            <button id="btn-start" class="btn-bottom hidden" disabled>Iniciar Jogo 🚀</button>
+            <button id="btn-leave" class="btn-bottom">Sair da Sala</button>
+        </div>
+
+        <div id="rank-container" class="hidden">
+            <div class="rank-title">🏆 Classificação Final 🏆</div>
+            <div id="rank-list"></div>
+            <button class="btn-action" style="margin-top: 20px;" id="btn-rank-exit">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnEjiKZQjEJvMjPP7LmgVbOO5rwQaEJqE",
+            authDomain: "jogo-de-uno.firebaseapp.com",
+            databaseURL: "https://jogo-de-uno-default-rtdb.firebaseio.com",
+            projectId: "jogo-de-uno",
+            storageBucket: "jogo-de-uno.firebasestorage.app",
+            messagingSenderId: "800741964376",
+            appId: "1:800741964376:web:5072896b42b3bb08b6682d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentMode = "criar"; 
+        let roomId = "";
+        let roomRef = null;
+        let playerId = "p_" + Math.random().toString(36).substr(2, 9);
+        let myName = "";
+        let roomState = null;
+        let isHost = false;
+        let selectedCardsAmount = 0;
+
+        const loginScreen = document.getElementById('login-screen');
+        const gameContainer = document.getElementById('game-container');
+        const rankContainer = document.getElementById('rank-container');
+        const usernameInput = document.getElementById('username-input');
+        const roomIdInput = document.getElementById('room-id-input');
+        const roomPassInput = document.getElementById('room-pass-input');
+        
+        const tabCriar = document.getElementById('tab-criar');
+        const tabEntrar = document.getElementById('tab-entrar');
+        const btnSubmit = document.getElementById('btn-submit');
+        const btnStart = document.getElementById('btn-start');
+        const btnLeave = document.getElementById('btn-leave');
+        const btnReshuffle = document.getElementById('btn-reshuffle');
+        const btnRankExit = document.getElementById('btn-rank-exit');
+
+        const playersArea = document.getElementById('players-area');
+        const discardPile = document.getElementById('discard-pile');
+        const deckPile = document.getElementById('deck-pile');
+        const myHandDiv = document.getElementById('my-hand');
+        const statusElement = document.getElementById('status');
+        const hostConfigBox = document.getElementById('host-config');
+        const rankListDiv = document.getElementById('rank-list');
+
+        window.setInitialCardsConfig = function(amount) {
+            // Se o jogo já tiver começado, bloqueia a alteração
+            if (roomState && roomState.state === 'playing') return;
+            
+            selectedCardsAmount = amount;
+            document.querySelectorAll('.config-opt-btn').forEach(btn => {
+                if(parseInt(btn.innerText) === amount) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+            btnStart.disabled = false;
+            btnStart.classList.add('ready');
+        };
+
+        tabCriar.addEventListener('click', () => {
+            currentMode = "criar";
+            tabCriar.classList.add('active');
+            tabEntrar.classList.remove('active');
+            btnSubmit.style.backgroundColor = "#4cd137";
+            btnSubmit.innerText = "Criar e Entrar";
+        });
+
+        tabEntrar.addEventListener('click', () => {
+            currentMode = "entrar";
+            tabEntrar.classList.add('active');
+            tabCriar.classList.remove('active');
+            btnSubmit.style.backgroundColor = "#00a8ff";
+            btnSubmit.innerText = "Entrar na Sala";
+        });
+
+        btnSubmit.addEventListener('click', async () => {
+            const nome = usernameInput.value.trim();
+            const sala = roomIdInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, ""); 
+            const senha = roomPassInput.value.trim();
+
+            if (!nome || !sala || !senha) {
+                alert("Por favor, preencha todos os campos do formulário!");
+                return;
+            }
+
+            btnSubmit.disabled = true;
+            btnSubmit.innerText = "Conectando...";
+
+            myName = nome;
+            roomId = sala;
+            roomRef = ref(db, 'rooms/' + roomId);
+
+            try {
+                const snapshot = await get(roomRef);
+                const data = snapshot.val();
+
+                if (currentMode === "criar") {
+                    isHost = true;
+                    let initialRoomState = {
+                        password: senha,
+                        state: 'waiting',
+                        hostId: playerId,
+                        turnIndex: 0,
+                        direction: 1,
+                        initialCards: 0,
+                        players: {},
+                        winners: []
+                    };
+                    initialRoomState.players[playerId] = { id: playerId, name: myName, cards: [], active: true };
+                    await set(roomRef, initialRoomState);
+                } else {
+                    if (data === null) {
+                        alert("A sala indicada não foi encontrada!");
+                        resetSubmitButton();
+                        return;
+                    }
+                    if (data.password !== senha) {
+                        alert("Senha incorreta para acesso a esta sala!");
+                        resetSubmitButton();
+                        return;
+                    }
+
+                    isHost = false;
+                    await set(ref(db, `rooms/${roomId}/players/${playerId}`), {
+                        id: playerId,
+                        name: myName,
+                        cards: [],
+                        active: true
+                    });
+                }
+
+                loginScreen.classList.add('hidden');
+                gameContainer.classList.remove('hidden');
+                conectarFluxoJogo();
+
+            } catch (error) {
+                alert("Erro ao conectar.");
+                resetSubmitButton();
+            }
+        });
+
+        function resetSubmitButton() {
+            btnSubmit.disabled = false;
+            btnSubmit.innerText = currentMode === "criar" ? "Criar e Entrar" : "Entrar na Sala";
+        }
+
+        function generateAll112Cards() {
+            const colors = ['red', 'blue', 'green', 'yellow'];
+            const actionTypes = ['Skip', 'Reverse', 'Draw2'];
+            let deck = [];
+
+            colors.forEach(color => {
+                deck.push({ id: Math.random().toString(36).substr(2, 9), color, type: '0' });
+                for (let num = 1; num <= 9; num++) {
+                    deck.push({ id: Math.random().toString(36).substr(2, 9), color, type: num.toString() });
+                    deck.push({ id: Math.random().toString(36).substr(2, 9), color, type: num.toString() });
+                }
+                actionTypes.forEach(type => {
+                    deck.push({ id: Math.random().toString(36).substr(2, 9), color, type });
+                    deck.push({ id: Math.random().toString(36).substr(2, 9), color, type });
+                });
+            });
+
+            for (let i = 0; i < 4; i++) {
+                deck.push({ id: Math.random().toString(36).substr(2, 9), color: 'wild', type: 'Wild' }); 
+                deck.push({ id: Math.random().toString(36).substr(2, 9), color: 'wild', type: 'Draw4' }); 
+            }
+            for (let i = 0; i < 3; i++) {
+                deck.push({ id: Math.random().toString(36).substr(2, 9), color: 'wild', type: 'Customizable' }); 
+            }
+            deck.push({ id: Math.random().toString(36).substr(2, 9), color: 'wild', type: 'Shuffle Hands' }); 
+
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        btnStart.addEventListener('click', async () => {
+            if (!roomState || !selectedCardsAmount || btnStart.disabled) return;
+            const players = roomState.players || {};
+            const playerIds = Object.keys(players);
+
+            if (playerIds.length < 2) {
+                alert("Aguarde a entrada de no mínimo 2 jogadores para iniciar!");
+                return;
+            }
+
+            // Desativa o botão de uma vez por todas
+            btnStart.disabled = true;
+            btnStart.classList.remove('ready');
+            btnStart.innerText = "Jogo Iniciado 🎮";
+
+            let deck = generateAll112Cards();
+            playerIds.forEach(pId => {
+                players[pId].cards = deck.splice(0, selectedCardsAmount);
+            });
+
+            let firstCard = deck.pop();
+            while (firstCard.color === 'wild') {
+                deck.unshift(firstCard);
+                firstCard = deck.pop();
+            }
+
+            await update(roomRef, {
+                state: 'playing',
+                initialCards: selectedCardsAmount,
+                deck: deck,
+                discardPile: [firstCard],
+                players: players,
+                playerOrder: playerIds,
+                turnIndex: 0
+            });
+        });
+
+        btnReshuffle.addEventListener('click', () => {
+            if (!isHost || !roomState || roomState.state !== 'playing') return;
+
+            runTransaction(roomRef, (currentData) => {
+                if (!currentData || !currentData.discardPile || currentData.discardPile.length <= 1) {
+                    alert("Poucas cartas na mesa para reembaralhar!");
+                    return currentData;
+                }
+
+                let currentDeck = currentData.deck || [];
+                let currentDiscard = currentData.discardPile;
+                let topCard = currentDiscard.pop();
+                
+                currentDeck.push(...currentDiscard);
+
+                for (let i = currentDeck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+                }
+
+                currentData.deck = currentDeck;
+                currentData.discardPile = [topCard];
+
+                return currentData;
+            });
+        });
+
+        function conectarFluxoJogo() {
+            onValue(roomRef, (snapshot) => {
+                const data = snapshot.val();
+                
+                if (!data) {
+                    alert("A sala foi fechada ou encerrada pelo criador da sala!");
+                    window.location.reload();
+                    return;
+                }
+                
+                roomState = data;
+
+                if (data.state === 'finished') {
+                    gameContainer.classList.add('hidden');
+                    rankContainer.classList.remove('hidden');
+                    renderRankList(data.winners || []);
+                    return;
+                }
+
+                if (isHost) {
+                    if (data.state === 'waiting') {
+                        hostConfigBox.classList.remove('hidden'); // Exibe seletor no lobby
+                        btnStart.classList.remove('hidden');
+                        statusElement.innerText = "Você é o criador da sala. Escolha a quantidade de cartas abaixo e clique no botão verde para iniciar!";
+                    } else if (data.state === 'playing') {
+                        hostConfigBox.classList.add('hidden'); // Esconde o seletor na partida
+                        btnStart.classList.add('hidden');
+                        btnReshuffle.classList.remove('hidden');
+                    }
+                } else {
+                    hostConfigBox.classList.add('hidden');
+                    btnStart.classList.add('hidden');
+                    btnReshuffle.classList.add('hidden');
+                    if (data.state === 'waiting') {
+                        statusElement.innerText = "Aguardando o criador da sala começar...";
+                    }
+                }
+
+                renderPlayersArea(data);
+
+                if (data.state === 'playing') {
+                    renderGameView(data);
+                }
+            });
+        }
+
+        function renderPlayersArea(data) {
+            playersArea.innerHTML = "";
+            const players = data.players || {};
+            const order = data.playerOrder || Object.keys(players);
+
+            order.forEach(pId => {
+                const p = players[pId];
+                if (!p) return;
+                const totalCards = p.cards ? Object.keys(p.cards).length : 0;
+                const isCurrentTurn = (data.state === 'playing' && data.playerOrder[data.turnIndex] === pId);
+
+                const row = document.createElement('div');
+                row.className = `player-row ${isCurrentTurn ? 'active-turn' : ''}`;
+                
+                let statusInfo = 'Pronto';
+                if (data.state === 'playing') {
+                    statusInfo = p.active ? `🃏 ${totalCards} cartas` : '✅ Bateu / Saiu';
+                }
+
+                row.innerHTML = `
+                    <span>👤 ${p.name} ${pId === playerId ? '<strong>(Você)</strong>' : ''}</span>
+                    <span>${statusInfo}</span>
+                `;
+                playersArea.appendChild(row);
+            });
+        }
+
+        function renderGameView(data) {
+            const topCard = data.discardPile[data.discardPile.length - 1];
+            discardPile.innerHTML = `<div class="card ${topCard.color}">${topCard.type}</div>`;
+
+            const currentTurnPlayerId = data.playerOrder[data.turnIndex];
+            
+            if (!data.players[playerId].active) {
+                statusElement.innerText = "Você já bateu! Aguardando o término dos outros jogadores...";
+                statusElement.style.color = "#fbc531";
+                myHandDiv.innerHTML = "";
+                return;
+            }
+
+            if (currentTurnPlayerId === playerId) {
+                statusElement.innerText = "SUA VEZ DE JOGAR!";
+                statusElement.style.color = "#4cd137";
+            } else {
+                const oponent = data.players[currentTurnPlayerId]?.name || "Oponente";
+                statusElement.innerText = `Turno de de ${oponent}...`;
+                statusElement.style.color = "#ffffff";
+            }
+
+            myHandDiv.innerHTML = "";
+            const myCards = data.players[playerId]?.cards || [];
+
+            Object.values(myCards).forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `card ${card.color}`;
+                cardEl.innerText = card.type;
+
+                cardEl.onclick = () => {
+                    if (currentTurnPlayerId !== playerId) return;
+                    if (card.color === 'wild' || card.color === topCard.color || card.type === topCard.type) {
+                        executePlayCard(card);
+                    } else {
+                        alert("Esta carta não pode ser jogada nesta rodada!");
+                    }
+                };
+                myHandDiv.appendChild(cardEl);
+            });
+        }
+
+        function passarTurno(currentData) {
+            let activePlayers = currentData.playerOrder.filter(id => currentData.players[id].active);
+            
+            if (activePlayers.length <= 1) {
+                if (activePlayers.length === 1) {
+                    let lastPlayerId = activePlayers[0];
+                    if (!currentData.winners) currentData.winners = [];
+                    currentData.winners.push(currentData.players[lastPlayerId].name);
+                    currentData.players[lastPlayerId].active = false;
+                }
+                currentData.state = 'finished';
+                return;
+            }
+
+            let loops = 0;
+            let nextTurn = currentData.turnIndex;
+            do {
+                nextTurn = (nextTurn + currentData.direction) % currentData.playerOrder.length;
+                if (nextTurn < 0) nextTurn += currentData.playerOrder.length;
+                loops++;
+            } while (!currentData.players[currentData.playerOrder[nextTurn]].active && loops < currentData.playerOrder.length);
+
+            currentData.turnIndex = nextTurn;
+        }
+
+        function executePlayCard(card) {
+            runTransaction(roomRef, (currentData) => {
+                if (!currentData) return currentData;
+
+                let hand = currentData.players[playerId].cards || [];
+                const idx = hand.findIndex(c => c.id === card.id);
+                if (idx > -1) hand.splice(idx, 1);
+                currentData.players[playerId].cards = hand;
+
+                if (card.color === 'wild') {
+                    card.color = ['red', 'blue', 'green', 'yellow'][Math.floor(Math.random() * 4)];
+                }
+
+                currentData.discardPile.push(card);
+
+                if (hand.length === 0) {
+                    currentData.players[playerId].active = false;
+                    if (!currentData.winners) currentData.winners = [];
+                    currentData.winners.push(currentData.players[playerId].name);
+                }
+
+                if (card.type === 'Reverse') {
+                    currentData.direction *= -1;
+                }
+
+                let drawCount = 0;
+                if (card.type === 'Draw2') drawCount = 2;
+                if (card.type === 'Draw4') drawCount = 4;
+
+                if (drawCount > 0) {
+                    let nextIdx = (currentData.turnIndex + currentData.direction) % currentData.playerOrder.length;
+                    if (nextIdx < 0) nextIdx += currentData.playerOrder.length;
+                    let nextId = currentData.playerOrder[nextIdx];
+                    if (!currentData.players[nextId].cards) currentData.players[nextId].cards = [];
+                    for (let i = 0; i < drawCount; i++) {
+                        if (currentData.deck.length > 0) currentData.players[nextId].cards.push(currentData.deck.pop());
+                    }
+                }
+
+                passarTurno(currentData);
+                return currentData;
+            });
+        }
+
+        deckPile.onclick = () => {
+            if (!roomState || roomState.playerOrder[roomState.turnIndex] !== playerId) return;
+
+            runTransaction(roomRef, (currentData) => {
+                if (!currentData) return currentData;
+
+                if (currentData.deck.length === 0) {
+                    const last = currentData.discardPile.pop();
+                    currentData.deck = currentData.discardPile;
+                    currentData.discardPile = [last];
+                }
+
+                const newCard = currentData.deck.pop();
+                if (!currentData.players[playerId].cards) currentData.players[playerId].cards = [];
+                currentData.players[playerId].cards.push(newCard);
+
+                const currentTop = currentData.discardPile[currentData.discardPile.length - 1];
+                if (newCard.color !== 'wild' && newCard.color !== currentTop.color && newCard.type !== currentTop.type) {
+                    passarTurno(currentData);
+                }
+
+                return currentData;
+            });
+        };
+
+        function renderRankList(winners) {
+            rankListDiv.innerHTML = "";
+            winners.forEach((name, index) => {
+                const row = document.createElement('div');
+                row.className = `rank-row pos-${index + 1}`;
+                row.innerHTML = `<span>${index + 1}° Lugar</span> <span>${name}</span>`;
+                rankListDiv.appendChild(row);
+            });
+        }
+
+        async function handleExit() {
+            if (isHost && roomRef) {
+                try {
+                    await set(roomRef, null); 
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+            window.location.reload();
+        }
+
+        btnLeave.addEventListener('click', handleExit);
+        btnRankExit.addEventListener('click', handleExit);
+    </script>
+</body>
+</html>
